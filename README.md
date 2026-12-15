@@ -1,78 +1,65 @@
-# React + TypeScript + Vite
+# EMI Calculator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A loan EMI calculator for reducing-balance loans in Indian rupees. Enter the loan amount, interest rate, tenure and first EMI month to see the monthly EMI, total interest, total payable, and a full month-by-month repayment schedule.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Instant results:** everything updates as you type or drag a slider. There's no Calculate button.
+- **Tenure in years or months:** switching units converts the value, so 18 months becomes 1.5 years.
+- **Full amortization table:** EMI, principal, interest and balance for every month, 12 rows a page (one year), with a totals row.
+- **Bank-statement rounding:** every amount is in whole paise, and each row and column adds up exactly. The last EMI absorbs the rounding, so it is up to a few rupees less than the others.
+- **Indian number format:** amounts are grouped in lakhs and crores (₹10,00,000).
 
-## React Compiler
+### Input limits
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+| Field | Range |
+|---|---|
+| Loan amount | ₹10,000 to ₹100 crore |
+| Interest rate | 0% to 50% per year |
+| Tenure | 1 to 480 months (40 years) |
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Tech stack
 
-## Expanding the ESLint configuration
+React 19, TypeScript, Vite, Ant Design 6 and Tailwind CSS 4. The React Compiler is turned on.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Run locally
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+You need [Node.js](https://nodejs.org) **20.19 or later** (or **22.12 or later**), plus npm.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone git@github.com:BanksBond/emi-calculator.git
+cd emi-calculator
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Then open the address Vite prints, usually http://localhost:5173.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Other scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks and builds a production bundle into `dist/` |
+| `npm run preview` | Serves the production build locally |
+| `npm run lint` | Runs ESLint |
+
+## Project structure
 
 ```
+src/
+├── lib/
+│   ├── emi.ts          # Loan maths: EMI formula, validation, amortization schedule
+│   └── format.ts       # Rupee formatting and lakh/crore digit grouping
+├── components/
+│   ├── LoanForm.tsx    # Inputs and sliders
+│   ├── LoanSummary.tsx # EMI and totals panel
+│   ├── ScheduleTable.tsx
+│   └── Navbar.tsx
+└── App.tsx             # Layout, theme, and the link between form and results
+```
+
+The calculation code in `src/lib/emi.ts` is plain TypeScript with no React, so it can be tested on its own.
+
+## Disclaimer
+
+Results are estimates. A lender's figures can differ slightly because of rounding, processing fees, or how it counts days.
